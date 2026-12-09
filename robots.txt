@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Atualizar o domínio abaixo antes da publicação
+Sitemap: https://dominio-a-confirmar.com.br/sitemap.xml
