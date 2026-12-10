@@ -22,16 +22,7 @@
   addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
 
-  /* Menu "Como chegar" (desktop) */
-  const rBtn = $('.rotas__btn'), rLista = $('#rotas-lista');
-  const fechaRotas = () => { rLista.classList.remove('is-open'); rBtn.setAttribute('aria-expanded', 'false'); };
-  rBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    const abre = !rLista.classList.contains('is-open');
-    rLista.classList.toggle('is-open', abre); rBtn.setAttribute('aria-expanded', abre);
-  });
-  document.addEventListener('click', e => { if (!rLista.contains(e.target)) fechaRotas(); });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') { fechaRotas(); fechaMenu(); } });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fechaMenu(); });
 
   /* Menu mobile */
   const burger = $('.burger'), painel = $('#painel');
@@ -79,7 +70,7 @@
   });
   grupos.forEach((filhos, pai) => { pai._r = filhos; io.observe(pai); });
 
-  /* Tudo abaixo da dobra (parallax, WhatsApp, contagem, vídeo, mapas, galerias, lightbox) inicia quando o navegador está ocioso,
+  /* Tudo abaixo da dobra (parallax, contagem, vídeo, mapas, galerias, lightbox) inicia quando o navegador está ocioso,
      para não competir com a renderização do hero (LCP) */
   const quandoOcioso = cb => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 1800 }) : setTimeout(cb, 250));
   quandoOcioso(() => {
@@ -123,19 +114,6 @@
         $$('.rep__item').forEach(i => ioC.observe(i));
       }
     }
-
-    /* WhatsApp: botão flutuante e botões de reserva abrem o seletor de unidade */
-    const wa = $('#wa'), waBtn = $('#wa-btn'), waPainel = $('#wa-painel');
-    wa.hidden = false;
-    const waToggle = abre => {
-      abre = abre ?? waPainel.hidden;
-      waPainel.hidden = !abre; waBtn.setAttribute('aria-expanded', abre);
-      if (abre) $('a', waPainel).focus();
-    };
-    waBtn.addEventListener('click', () => waToggle());
-    $$('[data-wa-open]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); waToggle(true); }));
-    document.addEventListener('click', e => { if (!waPainel.hidden && !wa.contains(e.target) && !e.target.closest('[data-wa-open]')) waToggle(false); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !waPainel.hidden) { waToggle(false); waBtn.focus(); } });
 
     /* Vídeo da Essência: toca só quando visível, em silêncio e em loop; botão de pausa; sem autoplay com "reduzir movimento" */
     const vid = $('#vid-essencia'), vBtn = $('#vid-btn');
@@ -264,13 +242,12 @@
     });
 
     /* Lightbox acessível (<dialog>: foco preso, Esc nativo) — serve ao carrossel e ao mural */
-    const lb = $('#lightbox'), lbImg = $('#lb-img'), lbLeg = $('#lb-leg');
+    const lb = $('#lightbox'), lbImg = $('#lb-img');
     let idx = 0, opener = null, lista = [], doCarrossel = false;
     const mostra = i => {
       idx = (i + lista.length) % lista.length;
       const img = lista[idx];
       lbImg.src = img.dataset.full || img.src; lbImg.alt = img.alt;
-      lbLeg.textContent = img.dataset.unit || '';
     };
     const abreLb = (imgs, i, btn, carrossel) => { lista = imgs; doCarrossel = carrossel; opener = btn; mostra(i); lbAberto = true; atualizaPausa(); lb.showModal(); };
     $$('[data-lb]').forEach(b => b.addEventListener('click', () => abreLb(slides.map(s => $('img', s)), +b.dataset.lb, b, true)));
